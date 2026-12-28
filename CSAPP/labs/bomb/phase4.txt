@@ -1,0 +1,58 @@
+rdx: the address of first number
+rcx: "" second number
+
+rsp - 0x18, stack have 0x18 space
+load address rsp+0xc in rcx, rsp + 0x8 in rdx: rdi, rsi, rdx, rcx
+int sscanf(const char *str, const char *format, ...);
+so we need rdi, rsi, rdx and rcx
+mov $0x4025cf, esi is %d %d
+so we need two numbers for sscanf
+compare eax with 2 (checking if sscanf returned two)
+jump if not equal and explode
+
+compare rsp+0x8 with 0xe
+jump if blew equal and not explode
+
+move 0xe to edx and 0x0 to esi
+move rsp+0x8 to edi but why?
+call func 4, may those above needed in func 4
+eax & eax and set flags
+jump if eax & eax is not zero and explode
+else compare 0x0 and rsp + 0xc
+SO rsp + 0xc should become zero after func4
+
+FUNC4:
+allocate its own stack with rsp - 0x8
+eax = edx
+eax = eax - esi
+ecx = eax
+ecx = ecx >> 0x1f logical
+eax = eax + ecx
+eax = eax >> 1 arithmetic
+load address 1*rsi+rax to ecx
+compare edi and ecx
+if ecx is less equal jump else call func4 again
+IF JUMPED:
+eax = 0
+compare edi and ecx
+if ecx is greater equal we're done. add and ret
+
+*Lets trace it*
+The second number should be zero: cmpl   $0x0,0xc(%rsp)
+so:
+rdx: 7 rcx: 0 rax: 2
+edx: 14 esi: 0 edi: 7
+FUNC4:
+eax = 14
+eax = 14 - 0
+ecx = 14
+ecx = 14 >> 1f = 0
+eax = 14 + 0 = 14
+eax = 14 >> 1 = 7
+ecx = 1*0+7 = 7
+ecx - edi: 7 - 7 = 0 JUMP 400ff2
+eax = 0
+ecx - edi: 7 - 7 = 0 JUMP, ret
+PHASE_4 40104d:
+eax & eax = 0? yes don not JUMP
+is the second number zero? yes ret
